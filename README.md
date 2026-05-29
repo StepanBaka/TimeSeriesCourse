@@ -1,224 +1,152 @@
-# Материалы 
+# Итоговый проект: анализ и прогнозирование временного ряда космических запусков
 
-* текущей версии курса представлены [в репозитории Last](https://github.com/MVRonkin/TimeSeriesCourse/tree/main/Last)
-* [утилиты для курса](https://github.com/MVRonkin/utilits4tsc/tree/main)
-* [Задания для курса](https://github.com/MVRonkin/TimeSeriesCourse#%D0%B8%D1%82%D0%BE%D0%B3%D0%BE%D0%B2%D1%8B%D0%B9-%D0%BA%D0%BE%D0%BD%D1%82%D1%80%D0%BE%D0%BB%D1%8C)
+## 1. Описание данных и постановка задачи
 
-<details><summary>Содержание курса</summary>
-Материалы состоят 
+В проекте используется датасет `Space_Corrected.csv` с информацией о космических запусках. Целевая временная серия построена как **количество космических запусков в месяц**.
 
-1.	из лекционных презентаций по следующим темам <ul>
-<li>1.1.	Введение в предмет анализ временных рядов</li>
-<li>1.2.	Модели ВР и постановка задач предсказания значений ВР</li>
-<li>1.3.	Статистические свойства ВР</li>
-<li>1.4.	Разложение ВР и наивные методы предсказания</li>
-<li>1.5.	Методы на основе экспоненциального сглаживания</li>
-<li>1.6.	Методы авторегрессии-скользящего среднего.</li>
-<li>1.7.	Оценка качества предсказания ВР (метрики)</li>
-<li>1.8.	Анализ невязок предсказаний ВР (остаточная часть)</li>
-<li>1.9.	Оценка надежности предсказаний ВР</li>
-<li>1.10.	Методы предсказания ВР с использованием машинного обучения.</li>
-<li>1.11.	Методы работы с многомерными ВР</li>
-<li>1.12.	Обнаружение аномалий Во ВР</li>
-<li>1.13.	Глубокое обучение нейронных сетей в приложениях анализа ВР</li>
-<li>1.14.	Особенности работы с индустриальными ВР</li>
-<li>1.15.	Задача классификации ВР (доп. Раздел)</li>
-<li>1.16.	Задачи непараметрического анализа слжных ВР (доп. Раздел).</li>
-</ul>
-2.	материалов практик в формате ipynb по следующим темам <ul>
-<li>2.1.	Визуализация  и предварительный анализ ВР</li>
-<li>2.2.	Фреймворки для решения задач предсказания ВР</li>
-<li>2.3.	Методы авторегрессии-скользящего среднего</li>
-<li>2.4.	Оценка качеста предсказаний ВР</li>
-<li>2.5.	Продвинутые техники использования фреймворков в задачах предсказания ВР</li>
-<li>2.6.	Использование методов машинного обучения в задачах предсказания ВР</li>
-<li>2.7.	Использование методов глубоких нейронных сетей в задачах предсказания ВР</li>
-<li>2.8.	Решение задач поиска аномалий во ВР</li>
-<li>2.9.	Решение задач классификации ВР (доп. Раздел).</li>
-</ul>
+После парсинга дат осталось 4198 корректных записей из 4324; 126 строк были исключены из-за невозможности корректно разобрать дату. Итоговый ряд покрывает период с **1957-10-01** по **2020-08-01**, всего 755 месяцев.
 
-3.	Итоговое задание: https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/README.md
-4.	Соревнование (доп. баллы): https://www.kaggle.com/t/f6594d440d0e49acae193049334604b6 
-</details>
+**Постановка задачи:**
 
-# Анализ временных рядов
+- тип задачи: одномерное прогнозирование временного ряда;
+- целевая переменная: `y` — число запусков в месяц;
+- горизонт прогнозирования: 12 месяцев;
+- режим: офлайн-обучение с отложенной тестовой выборкой;
+- глобальная модель не требуется, так как анализируется один агрегированный мировой ряд;
+- метрики: MAE, RMSE, sMAPE.
 
-## Содержение курса
+## 2. Подготовка данных и EDA
 
-### Модуль 1 - Введение в предмет 
+Подготовка данных включала чтение CSV, преобразование `Datum` в datetime, исключение некорректных дат, агрегацию по месяцам и заполнение пропущенных месяцев нулями.
 
-|№| Занятие | Тема | Материалы | Основное |
-|--|---------|------|-----------|-----------|
-|1| Лекция 1 - 1/2 | Введение в АВР | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/LEC/01-1_Intro.pptx) | [Понятие ВР](https://otexts.com/fpppy/nbs/01-intro.html) |
-|1| Лекция 1 - 2/2 | Классификация ВР | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/LEC/01-2_Benchmarking.pptx) | - |
-|2| Лекция 2 - 1/2 | Модели ВР | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/LEC/02-1_TSModeling.pptx) | [Тренд, сезонность, остаток](https://otexts.com/fpppy/nbs/02-graphics.html) |
-|2| Лекция 2 - 2/2 | Декомпозиция ВР | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/LEC/02-2_Decomposition.pptx) | [разложение ВР](https://otexts.com/fpppy/nbs/03-decomposition.html)|
-|3| Практика 1 | EDA и визуализация ВР | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/WS/01-EDA_VIS.ipynb) / [Colab](https://colab.research.google.com/github/MVRonkin/TimeSeriesCourse/blob/main/Last/WS/01-EDA_VIS.ipynb) | [EDA](https://otexts.com/fpppy/nbs/02-graphics.html) |
+| Показатель | Значение |
+|---|---:|
+| Количество месяцев | 755 |
+| Всего запусков после парсинга дат | 4198 |
+| Среднее запусков в месяц | 5.56 |
+| Медиана запусков в месяц | 5.00 |
+| Стандартное отклонение | 3.05 |
+| Минимум | 0 |
+| Максимум | 16 |
 
-### Модуль 2 - Предсказания временных рядов на основе статистических моделей
+ADF-тест для исходного ряда дал p-value = 0.109, поэтому на уровне 5% ряд нельзя считать стационарным. После сезонного дифференцирования с лагом 12 p-value = 0.000010, что указывает на достижение стационарности после учета годовой сезонности.
 
-|№| Занятие | Тема | Материалы | Основное |
-|-|---------|------|-----------| -----------|
-|4| Лекция 3 - 1/2 | Методы экспоненциального сглаживания | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/LEC/03-1_ExpSmooth.pptx) | [SES, ETS](https://otexts.com/fpppy/nbs/08-exponential-smoothing.html)|
-|4| Лекция 3 - 2/2 | Метрики АВР | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/LEC/03-2_TSMetrics.pptx) | [Точечные метрики](https://otexts.com/fpppy/nbs/05-toolbox.html#sec-accuracy) |
-|5| Практика 2 | Базовые методы предсказания ВР | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/WS/02-1-StatForecast_Intro.ipynb) / [Colab](https://colab.research.google.com/github/MVRonkin/TimeSeriesCourse/blob/main/Last/WS/02-1-StatForecast_Intro.ipynb) | Statsforecast |
-|6| Лекция 4 - 1/2 | Статистические свойства ВР | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/LEC/04-1_TSStatistic.pptx) |[Стационарность, АКФ](https://otexts.com/fpppy/nbs/04-features.html) |
-|6| Лекция 4 - 2/2 | ARIMA | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/LEC/04-2_ARIMA.pptx) |  [ARIMA](https://otexts.com/fpppy/nbs/09-arima.html) |
-|7| Практика 3 | ARIMA | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/WS/03-ARIMA.ipynb) / [Colab](https://colab.research.google.com/github/MVRonkin/TimeSeriesCourse/blob/main/Last/WS/03-ARIMA.ipynb) | [AutoARIMA](https://otexts.com/fpppy/nbs/09-arima.html)|
-|8| Лекция 5 - 1/2 | Анализ остатков предсказания | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/LEC/05-1_ResidualDiagnostics.pptx) | [Residual](https://otexts.com/fpppy/nbs/05-toolbox.html#sec-diagnostics) |
-|8| Практика 4 | Диагностика ВР | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/WS/04-TSDiagnostics.ipynb) / [Colab](https://colab.research.google.com/github/MVRonkin/TimeSeriesCourse/blob/main/Last/WS/04-TSDiagnostics.ipynb) | |
-|10| Лекция 5 - 2/2 | Оценка надежности предсказаний ВР | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/LEC/06-1_TSReliablity.pptx) |
-|11| Практика 5 | ВР Оценка надежности предсказаний ВР | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/WS/05-AdvancedForecast) / [Colab](https://colab.research.google.com/github/MVRonkin/TimeSeriesCourse/blob/main/Last/WS/05-AdvancedForecast.ipynb) |
+![Ежемесячный ряд](outputs/01_monthly_series.png)
 
-### Модуль 3 - Использование машинного обучения в задачах анализа временных рядов
+![Средние значения по месяцам](outputs/02_monthly_seasonality.png)
 
-|№| Занятие | Тема | Материалы |
-|-|---------|------|-----------|
-|9| Лекция 5 - 1/2 | Методы машинного обучения для предсказания ВР | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/LEC/05-2_TSML.pptx)|
-|9| Практика 6 | ML предсказание | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/WS/06-MLForecastt.ipynb) / [Colab](https://colab.research.google.com/github/MVRonkin/TimeSeriesCourse/blob/main/Last/WS/06-MLForecast.ipynb) |
-|12| Лекция 5 - 2/2 | Обнаружение аномалий во ВР | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/LEC/06-2_TSAnomaly.pptx) |
-|12| Практика 7 | Обнаружение аномалий и другие задачи АВР | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/WS/08-AnomalyTSA.ipynb) / [Colab](https://colab.research.google.com/github/MVRonkin/TimeSeriesCourse/blob/main/Last/WS/08-AnomalyTSA.ipynb) |
-|13| Лекция 7 - 1/2 | Полносвязные архитектуры нейронных сетей | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/LEC/07-1_MLP.pptx) |
-|13| Лекция 7 - 2/2 | Рекуррентные архитектуры нейронных сетей | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/LEC/07-2_RNN.pptx) |
-|14| Лекция 8 | Архитектуры - трансфомеры | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/LEC/07-3_Transformers.pptx) |
-|15| Практика 7 | Предсказания с использованием нейронных сетей | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/WS/07-DL_TSA.ipynb) / [Colab](https://colab.research.google.com/github/MVRonkin/TimeSeriesCourse/blob/main/Last/WS/07-DL_TSA.ipynb) |
+![12-месячное скользящее среднее](outputs/03_trend_rolling.png)
 
-### Дополнительные темы
+## 3. Анализ аномалий
 
-|№| Занятие | Тема | Материалы |
-|-|---------|------|-----------|
-|-| Практика | Моделирование ВР | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/WS/00-Modeling_TS.ipynb) / [Colab](https://colab.research.google.com/github/MVRonkin/TimeSeriesCourse/blob/main/Last/WS/00-Modeling_TS.ipynb) |
-|-| Лекция | Многомерные ВР | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/LEC/00-1_MultivariateTS.pptx) |
-|-| Лекция | Классификация ВР | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/LEC/09_TSClassification.pptx) |
-|16| Практика | Data Driven Классификация ВР | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/WS/09-TSClassification.ipynb) / [Colab](https://colab.research.google.com/github/MVRonkin/TimeSeriesCourse/blob/main/Last/WS/09-TSClassification.ipynb) |
-|-| Лекция | Непараметрические методы АВР | [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/LEC/10_TSNonparametric.pptx) |
+Для выявления аномалий применены три метода:
 
-## ИТОГОВЫЙ КОНТРОЛЬ
-*	Итоговое задание: https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/README.md
-*	Соревнование (доп. баллы): https://www.kaggle.com/t/f6594d440d0e49acae193049334604b6
-   
-**Основной репозиторий курса:** [GitHub](https://github.com/MVRonkin/TimeSeriesCourse/blob/main/Last/README.md)
+| Метод | Параметры | Обоснование |
+|---|---|---|
+| IQR | `Q1 - 1.5*IQR`, `Q3 + 1.5*IQR` | Робастный метод, устойчивый к форме распределения |
+| STL + Z-score | STL, `period=12`, `|z| > 3` | Учитывает тренд и сезонность, ищет выбросы в остатках |
+| Isolation Forest | `contamination=0.04`, признаки `y`, лаги, скользящие средние | ML-подход для поиска нетипичных сочетаний признаков ряда |
 
+| Метод | Количество аномалий |
+|---|---:|
+| IQR | 13 |
+| STL + Z-score | 20 |
+| Isolation Forest | 31 |
 
-# Литература
-## Основная литература:
-* [Rob J H Forecasting: Principles and Practice, the Pythonic Way](https://otexts.com/fpppy/) - основной учебник
-* [Rob J H and G Athanasopoulos Forecasting: Principles and Practice (3rd ed)](https://otexts.com/fpp3/) - расширенное описание глав, посвященных класическому АВР
-* [Nixtla statsforecas](https://nixtlaverse.nixtla.io/statsforecast/index.html) и  [GitHub документация](https://github.com/Nixtla/statsforecast/tree/main/nbs/docs) - основной фреймворк по классике, [GitHub docs2](https://github.com/Nixtla/statsforecast/tree/main/docs), [GitHub Experiments](https://github.com/Nixtla/statsforecast/tree/main/experiments)
-* [Nixtla mlforecast](https://nixtlaverse.nixtla.io/mlforecast/index.html) и [GitHub docs](https://github.com/Nixtla/mlforecast/tree/main/nbs/docs) и [GitHub docs2](https://github.com/Nixtla/mlforecast/tree/main/docs) 
-* [Nixtla neuralforecast](https://nixtlaverse.nixtla.io/neuralforecast) и [GitHub docs](https://github.com/Nixtla/neuralforecast/tree/main/nbs/docs), [GitHub docs2](https://github.com/Nixtla/neuralforecast/tree/main/docs) and [GitHub Experiments](https://github.com/Nixtla/neuralforecast/tree/main/experiments)
-* [Nixtla blog github](https://github.com/Nixtla/nixtla_blog_examples/tree/main) и [тут](https://github.com/Nixtla/transfer-learning-time-series/tree/main/nbs)
-* [Blog ODS TSA](https://habr.com/ru/companies/ods/articles/327242/), [GitHub Ru](https://github.com/Yorko/mlcourse.ai/tree/main/jupyter_russian/topic09_time_series), [GitHub En](https://github.com/Yorko/mlcourse.ai/tree/main/jupyter_english/topic09_time_series)
-* [ШАД Ml handbook Chs 10.2-10.5](https://education.yandex.ru/handbook/ml/article/vremennye-ryady)
-* [Machine Learning for Time Series (Master MVA)](https://www.laurentoudre.fr/ast.html)
-* [Курс Машинного обучения для обработки сигналов и временных рядов от Дмитрия Bykhovsky](https://bykhov.github.io/data-driven/)
-<!-- * [Материалы книги advanced-forecasting-python](https://github.com/Apress/advanced-forecasting-python/tree/main)-->
-  
+Для итоговой интерпретации использовался консенсус: месяц считается наиболее надежной аномалией, если его отметили минимум два метода.
 
-## Также рекомендуемая литература 
-* [Блог введение в анализ временных рядов](https://www.dmitrymakarov.ru/intro/time-series/)
-* [Bianchi F M Time series analysis with Python](https://filippomb.github.io/python-time-series-handbook/notebooks/00/intro.html#) 
-[GitHub](https://github.com/FilippoMB/python-time-series-handbook) -  простое Pythonic Way  изложение классического моделирования ВР
-* [skforecast](https://skforecast.org/0.19.1/examples/examples_english.html) и [примеры к skforecast](https://cienciadedatos.net/documentos/py27-time-series-forecasting-python-scikitlearn.html) / [skforecast github tutorials](https://github.com/skforecast/skforecast/tree/master/docs/user_guides)- полезное и хорошее описание примеров предсказания ВР
-* [statsmodels.tsa](https://www.statsmodels.org/stable/tsa.html) и [user guide](https://www.statsmodels.org/stable/user-guide.html#time-series-analysis) - классический фреймворк моделирования ВР
-* [Простая статья по TSA](https://ivan-shamaev.ru/time-series-analysis-forecasting-and-models-python-libraries/)
-* [time-series-data](https://github.com/lukasmasuch/best-of-ml-python?tab=readme-ov-file#time-series-data)
-* 
-  
+| ds         |   y |   IQR |   STL_Zscore |   IsolationForest |   methods_count |
+|:-----------|----:|------:|-------------:|------------------:|----------------:|
+| 1975-09-01 |  16 |     1 |            1 |                 1 |               3 |
+| 1971-05-01 |  14 |     1 |            1 |                 1 |               3 |
+| 1977-09-01 |  14 |     1 |            1 |                 1 |               3 |
+| 1968-04-01 |  16 |     1 |            1 |                 0 |               2 |
+| 1971-12-01 |  16 |     1 |            0 |                 1 |               2 |
+| 2019-12-01 |  16 |     1 |            0 |                 1 |               2 |
+| 1970-10-01 |  15 |     1 |            0 |                 1 |               2 |
+| 1975-04-01 |  15 |     1 |            1 |                 0 |               2 |
+| 2018-12-01 |  15 |     1 |            0 |                 1 |               2 |
+| 1977-12-01 |  14 |     1 |            0 |                 1 |               2 |
 
-##  Дополнительная литература 
-* [Forecasting and Analytics with the Augmented Dynamic Adaptive Model (ADAM)](https://openforecast.org/adam/)
-* [time_series_handbook](https://github.com/phdinds-aim/time_series_handbook)
-* https://clauswilke.com/dataviz/ 
-* https://github.com/M-3LAB/awesome-industrial-anomaly-detection
-* https://nicolarighetti.github.io/Time-Series-Analysis-With-R/
-* https://rc2e.com/timeseriesanalysis
-* https://mlcourse.ai/book/topic09/topic9_part1_time_series_python.html
-* https://wesmckinney.com/book/time-series
-* https://jakevdp.github.io/PythoмnDataScienceHandbook/03.11-working-with-time-series.html
-* Time Series with Deep Learning Quick https://dl.leima.is/time-series/
-* https://github.com/aeon-toolkit/aeon-tutorials/tree/main
-* https://github.com/sktime/python_brasil_2025
-* https://www.analyticsvidhya.com/blog/2015/12/complete-tutorial-time-series-modeling/
-* http://www.stat.ucla.edu/~frederic/415/S23/tsa4.pdf
-* https://www.kaggle.com/code/konradb/ts-0-the-basics
-* https://github.com/ajitsingh98/Time-Series-Analysis-and-Forecasting-with-Python
-* https://github.com/youssefHosni/Hands-On-Time-Series-Analysis-with-Python
-* https://www.causalmlbook.com/time-series-forecasting.html
-* https://github.com/USTCAGI/Awesome-Papers-Time-Series-Forecasting
-* https://chaos.phys.msu.ru/loskutov/PDF/Lectures_time_series_analysis.pdf
-* https://lib.ulstu.ru/venec/disk/2022/6.pdf
-* https://github.com/thuml/Large-Time-Series-Model
-* https://github.com/thuml/Time-Series-Library
-* https://github.com/SalesforceAIResearch/uni2ts
-* https://github.com/marcopeix/TimeSeriesForecastingUsingFoundationModels
-* https://github.com/qingsongedu/awesome-AI-for-time-series-papers
-* https://github.com/phylypo/TimeSeriesPrediction
-* https://github.com/xiyuanzh/time-series-papers
-* https://github.com/thuml/Large-Time-Series-Model
-* https://github.com/ajitsingh98/Time-Series-Analysis-and-Forecasting-with-Python/
-* https://github.com/DaoSword/Time-Series-Forecasting-and-Deep-Learning
+![Аномалии](outputs/04_anomalies.png)
 
-## Какие то курсы
-* https://github.com/LinkedInLearning/python-for-time-series-forecasting-5246009/tree/main
-* https://github.com/aromanenko/ATSF/tree/main
-* https://github.com/gheisenberg/TSF
-* https://github.com/datons/TS/tree/
-* https://github.com/oscar-defelice/TimeSeries-lectures
-* https://github.com/j-adamczyk/ml_time_series_forecasting_course/
-* https://github.com/trainindata/feature-engineering-for-time-series-forecasting/
+## 4. Таблица выбора методов анализа ВР
 
-## Инструменты универсальные и предсказания
-* https://www.sktime.net/en/stable/
-* https://skforecast.org/
-* https://nixtlaverse.nixtla.io/statsforecast/index.html /https://github.com/Nixtla/statsforecast
-* https://www.statsmodels.org/stable/tsa.html / https://www.statsmodels.org/stable/user-guide.html#time-series-analysis
-* https://unit8co.github.io/darts/
-* https://lavinei.github.io/pybats/
-* https://github.com/Y-Research-SBU/TimeSeriesScientist/tree/main
+| Категория | Модель | Обоснование выбора |
+|---|---|---|
+| Бейзлайн | Seasonal Naive | Значение аналогичного месяца прошлого года; базовый ориентир для месячных рядов |
+| Статистическая | SES | Проверяет, достаточно ли уровня ряда без тренда и сезонности |
+| Статистическая | Holt Linear | Учитывает локальный линейный тренд |
+| Статистическая | Holt-Winters Additive | Учитывает тренд и аддитивную сезонность с периодом 12 |
+| Статистическая | ETS с мультипликативной сезонностью | Проверяет зависимость амплитуды сезонности от уровня ряда |
+| Статистическая | Theta | Популярный метод для рядов с трендом |
+| ML | Random Forest | Нелинейная модель на лагах, устойчива к выбросам |
+| ML | Gradient Boosting | Бустинг деревьев для нелинейных зависимостей |
+| ML | Extra Trees | Ансамбль рандомизированных деревьев |
+| DL | MLP shallow | Нейросеть с одним скрытым слоем на лаговых признаках |
+| DL | MLP deep | Более глубокая MLP-архитектура |
+| DL | MLP regularized | Глубокая регуляризованная MLP |
 
-* [25 years of open source forecasting software 2025](https://robjhyndman.com/seminars/osfs25.html)
+Для ML/DL использовались лаги `1, 2, 3, 6, 12, 13, 24`, скользящие средние и стандартные отклонения за `3, 6, 12` месяцев, номер месяца, год и тренд.
 
-## Инструменты TSC
-* https://aeon-toolkit.org/
-* https://timeseriesai.github.io/tsai/
-* https://tsfel.readthedocs.io/
-* https://github.com/predict-idlab/tsflex / https://predict-idlab.github.io/tsflex/
-* https://github.com/valeman/awesome-conformal-prediction
-* https://github.com/thuml/Time-Series-Library
-* https://github.com/ritvikmath/Time-Series-Analysis
+## 5. Результаты тестирования
 
-## Инструменты обнаружения аномалий, перегиба, дрейфа новизны и тд
-* https://riverml.xyz / https://habr.com/ru/companies/glowbyte/articles/681772/
-* https://github.com/agpenas/tstrends
-* https://tom-doerr.github.io/repo_posts/2025/04/26/Nixtla-statsforecast.html
-* https://github.com/M-3LAB/awesome-industrial-anomaly-detection
-* https://github.com/thekimk/All-About-Time-Series-Analysis/
+Тестирование выполнено на последних 12 месяцах ряда.
 
-## Тутроиалы
-* https://github.com/aeon-toolkit/aeon-tutorials/tree/main
-* https://github.com/sktime/python_brasil_2025 
-* https://github.com/sktime/sktime-workshop-pycon-colombia-2025/tree/main/notebooks
-* https://github.com/Nixtla/blog/
-* https://github.com/Nixtla/fpp3-python
-* https://www.pymc-labs.com/blog-posts/probabilistic-forecasting
-* https://www.pymc.io/projects/docs/en/latest/api/distributions/timeseries.html
-* https://juanitorduz.github.io/short_time_series_pymc/
-* https://neuralprophet.com/tutorials/index.html
-* https://skforecast.org/0.19.1/examples/examples_english.html
-* https://readmedium.com/bayesian-time-series-forecasting-in-python-with-the-ubers-orbit-package-1d3b7ff482dd
-* https://github.com/aangelopoulos/conformal-prediction/tree/main
-* https://towardsdatascience.com/uncertainty-quantification-in-time-series-forecasting-c9599d15b08b/
-* https://readmedium.com/time-series-forecasting-with-conformal-prediction-intervals-scikit-learn-is-all-you-need-4b68143a027a
-* https://github.com/cerlymarco/MEDIUM_NoteBook
-* https://github.com/cerlymarco/tspiral
-* https://juanitorduz.github.io/tsb_numpyro/ https://juanitorduz.github.io/croston_numpyro/
-* https://github.com/valeman/Transformers_And_LLM_Are_What_You_Dont_Need
-* https://github.com/cuge1995/awesome-time-series
+| category    | model            |   MAE |   RMSE |   sMAPE |   time_sec |
+|:------------|:-----------------|------:|-------:|--------:|-----------:|
+| Baseline    | SeasonalNaive    | 2.25  |  3.304 |  28.91  |      0.001 |
+| ML          | ExtraTrees       | 2.613 |  3.198 |  31.237 |      0.334 |
+| Statistical | SES              | 2.833 |  3.582 |  33.228 |      0.008 |
+| ML          | RandomForest     | 2.906 |  3.415 |  34.346 |      0.504 |
+| Statistical | HoltWintersAdd   | 2.951 |  3.605 |  34.423 |      0.277 |
+| Statistical | Theta            | 2.955 |  3.585 |  34.581 |      0.084 |
+| ML          | GradientBoosting | 2.979 |  3.416 |  35.424 |      0.281 |
+| Statistical | ETS_MulSeason    | 3.067 |  3.577 |  35.982 |      0.292 |
+| DL          | MLP_deep         | 3.144 |  3.888 |  36.142 |      0.197 |
+| Statistical | HoltLinear       | 3.24  |  3.775 |  37.234 |      0.038 |
+| DL          | MLP_regularized  | 3.55  |  4.419 |  39.525 |      0.142 |
+| DL          | MLP_shallow      | 3.805 |  4.672 |  41.583 |      0.217 |
 
-## Про датасеты  Industrial-ML
-* https://github.com/jonathanwvd/awesome-industrial-datasets
-* https://github.com/nicolasj92/industrial-ml-datasets
-* https://github.com/YKatser/Industrial-ML
-* https://github.com/murovadarya/IndustrialML
-* https://github.com/makinarocks/awesome-industrial-machine-datasets
+Лучшая модель по MAE — **SeasonalNaive** с MAE = 2.250. Это показывает, что для данного горизонта простая годовая инерция очень сильна: значение аналогичного месяца прошлого года оказалось надежнее многих более сложных моделей.
+
+![Сравнение прогнозов](outputs/05_forecast_comparison.png)
+
+## 6. Пайплайн решения задачи
+
+1. загрузка исходного датасета;
+2. парсинг и очистка дат;
+3. агрегация событий в месячный временной ряд;
+4. EDA: графики, сезонность, тренд, ADF-тест;
+5. поиск аномалий тремя методами;
+6. генерация лаговых и календарных признаков;
+7. обучение статистических, ML и DL-моделей;
+8. рекурсивный прогноз на 12 месяцев;
+9. расчет MAE, RMSE, sMAPE;
+10. сохранение подготовленных данных, прогнозов, метрик и графиков.
+
+## 7. Выводы
+
+1. Ряд космических запусков имеет выраженную долгосрочную динамику.
+2. Исходный ряд нестационарен, но сезонное дифференцирование с периодом 12 делает его более пригодным для моделирования.
+3. Аномалии соответствуют месяцам с резким ростом запусков относительно локального уровня ряда.
+4. На горизонте 12 месяцев лучший результат показал Seasonal Naive.
+5. Более сложные модели не всегда улучшают качество прогноза: для короткого месячного ряда они могут переобучаться.
+
+## 8. Структура репозитория
+
+```text
+time_series_final_project/
+├── README.md
+├── requirements.txt
+├── data/
+│   ├── Space_Corrected.csv
+│   └── space_launches_monthly_prepared.csv
+├── notebooks/
+│   └── TimeSeries_Final.ipynb
+└── outputs/
+    ├── anomalies_detected.csv
+    ├── forecast_predictions.csv
+    ├── model_metrics.csv
+    └── *.png
+```
